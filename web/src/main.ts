@@ -5,7 +5,7 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { firstValueFrom } from 'rxjs';
 
 type Direction = 'en-ru' | 'ru-en';
-type Question = { id: number; prompt: string; revision: number; dictionary: boolean };
+type Question = { id: number; prompt: string; revision: number };
 type Result = { correct: boolean; expected: string; due: string };
 
 @Component({

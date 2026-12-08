@@ -30,30 +30,16 @@ type Service struct {
 }
 
 type Question struct {
-	ID         int64  `json:"id"`
-	Prompt     string `json:"prompt"`
-	Revision   int64  `json:"revision"`
-	Dictionary bool   `json:"dictionary"`
+	ID       int64  `json:"id"`
+	Prompt   string `json:"prompt"`
+	Revision int64  `json:"revision"`
 }
 
 func (s Service) Add(ctx context.Context, en, ru string) (Card, error) {
-	return s.add(ctx, en, ru, false)
-}
-
-func (s Service) Import(ctx context.Context, en string) (Card, error) {
-	ru, err := s.Translate(ctx, en)
-	if err != nil {
-		return Card{}, err
-	}
-	return s.add(ctx, en, ru, true)
-}
-
-func (s Service) add(ctx context.Context, en, ru string, dictionary bool) (Card, error) {
 	card, err := NewCard(en, ru)
 	if err != nil {
 		return Card{}, err
 	}
-	card.Dictionary = dictionary
 	return s.Store.Add(ctx, card, s.Now())
 }
 
@@ -81,7 +67,7 @@ func (s Service) Next(ctx context.Context, dir Direction) (Question, error) {
 		return Question{}, err
 	}
 	prompt, _ := card.Question(dir)
-	return Question{ID: card.ID, Prompt: prompt, Revision: progress.Revision, Dictionary: card.Dictionary}, nil
+	return Question{ID: card.ID, Prompt: prompt, Revision: progress.Revision}, nil
 }
 
 func (s Service) Answer(ctx context.Context, id int64, dir Direction, revision int64, answer string) (Result, error) {

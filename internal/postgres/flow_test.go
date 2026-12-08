@@ -157,21 +157,27 @@ func TestHTTPFlow(t *testing.T) {
 	}
 	request("POST", "/api/cards", "ingest", `{"english":"word"} {}`, 400)
 	w := request("POST", "/api/imports", "ingest", `{"english":"translate `+now.Format(time.RFC3339Nano)+`"}`, 200)
-	var c struct {
-		Card   study.Card
-		Status string
+	var suggestion struct {
+		Status      string
+		Translation string
 	}
-	if err := json.Unmarshal(w.Body.Bytes(), &c); err != nil || c.Card.ID == 0 || !c.Card.Dictionary || c.Card.Russian != "перевести" || c.Status != "added" {
-		t.Fatalf("%+v %v", c, err)
+	if err := json.Unmarshal(w.Body.Bytes(), &suggestion); err != nil || suggestion.Status != "translation_suggested" || suggestion.Translation != "перевести" {
+		t.Fatalf("%s %v", w.Body, err)
+	}
+	request("GET", "/api/reviews/next?direction=ru-en", "study", "", 204)
+	saved := request("POST", "/api/cards", "ingest", `{"english":"translate","russian":"переводить"}`, 200)
+	var c study.Card
+	if err := json.Unmarshal(saved.Body.Bytes(), &c); err != nil || c.ID == 0 {
+		t.Fatalf("%s %v", saved.Body, err)
 	}
 	q := request("GET", "/api/reviews/next?direction=ru-en", "study", "", 200)
 	var question study.Question
-	if err := json.Unmarshal(q.Body.Bytes(), &question); err != nil || !question.Dictionary || question.Prompt != "перевести" || strings.Contains(q.Body.String(), "translate ") {
+	if err := json.Unmarshal(q.Body.Bytes(), &question); err != nil || question.Prompt != "переводить" || strings.Contains(q.Body.String(), "translate") {
 		t.Fatalf("%s %v", q.Body, err)
 	}
-	reviewed := request("POST", fmt.Sprintf("/api/reviews/%d", c.Card.ID), "study", fmt.Sprintf(`{"direction":"ru-en","revision":0,"answer":%q}`, c.Card.English), 200)
+	reviewed := request("POST", fmt.Sprintf("/api/reviews/%d", c.ID), "study", fmt.Sprintf(`{"direction":"ru-en","revision":0,"answer":%q}`, c.English), 200)
 	var result study.Result
-	if err := json.Unmarshal(reviewed.Body.Bytes(), &result); err != nil || !result.Correct || result.Expected != c.Card.English {
+	if err := json.Unmarshal(reviewed.Body.Bytes(), &result); err != nil || !result.Correct || result.Expected != c.English {
 		t.Fatalf("%s %v", reviewed.Body, err)
 	}
 

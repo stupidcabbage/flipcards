@@ -37,7 +37,7 @@ func New(app study.Service, studyToken, ingestToken string) http.Handler {
 		if !decode(w, r, &input) {
 			return
 		}
-		card, err := app.Import(r.Context(), input.English)
+		translation, err := app.Translate(r.Context(), input.English)
 		if errors.Is(err, study.ErrMissing) || errors.Is(err, study.ErrUnavailable) {
 			write(w, 200, map[string]string{"status": "translation_required"})
 			return
@@ -47,11 +47,11 @@ func New(app study.Service, studyToken, ingestToken string) http.Handler {
 			return
 		}
 		reply(w, struct {
-			Status         string     `json:"status"`
-			Card           study.Card `json:"card"`
-			Attribution    string     `json:"attribution"`
-			AttributionURL string     `json:"attribution_url"`
-		}{"added", card, "Реализовано с помощью сервиса «API Яндекс.Словарь»", "https://api.yandex.ru/dictionary/"}, err)
+			Status         string `json:"status"`
+			Translation    string `json:"translation"`
+			Attribution    string `json:"attribution"`
+			AttributionURL string `json:"attribution_url"`
+		}{"translation_suggested", translation, "Реализовано с помощью сервиса «API Яндекс.Словарь»", "https://api.yandex.ru/dictionary/"}, err)
 	}))
 	mux.HandleFunc("GET /api/reviews/next", onlyStudy(func(w http.ResponseWriter, r *http.Request) {
 		q, err := app.Next(r.Context(), study.Direction(r.URL.Query().Get("direction")))

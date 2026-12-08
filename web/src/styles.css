@@ -40,5 +40,3 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
 .notice:empty { margin: 0 }
 @media (max-width: 720px) { .layout { grid-template-columns: 1fr } }
 @media (prefers-reduced-motion: reduce) { .flipped .card-face { animation: none } }
-.attribution { font-size: .75rem; color: #56584c }
-.attribution a { color: #31543c }

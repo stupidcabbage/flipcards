@@ -75,9 +75,9 @@ func (s *Store) Add(ctx context.Context, c study.Card, now time.Time) (study.Car
 	}
 	defer tx.Rollback()
 	err = tx.QueryRowContext(ctx, `
- INSERT INTO cards (english,russian,dictionary) VALUES ($1,$2,$3)
+ INSERT INTO cards (english,russian) VALUES ($1,$2)
  ON CONFLICT (english,russian) DO UPDATE SET english=EXCLUDED.english
- RETURNING id,dictionary`, c.English, c.Russian, c.Dictionary).Scan(&c.ID, &c.Dictionary)
+ RETURNING id`, c.English, c.Russian).Scan(&c.ID)
 	if err != nil {
 		return study.Card{}, err
 	}
@@ -89,13 +89,13 @@ func (s *Store) Add(ctx context.Context, c study.Card, now time.Time) (study.Car
 	return c, tx.Commit()
 }
 
-const selectCard = `SELECT c.id,c.english,c.russian,c.dictionary,p.level,p.due,p.revision
+const selectCard = `SELECT c.id,c.english,c.russian,p.level,p.due,p.revision
  FROM progress p JOIN cards c ON c.id=p.card_id WHERE p.direction=$1`
 
 func scan(row *sql.Row) (study.Card, study.Progress, error) {
 	var c study.Card
 	var p study.Progress
-	err := row.Scan(&c.ID, &c.English, &c.Russian, &c.Dictionary, &p.Level, &p.Due, &p.Revision)
+	err := row.Scan(&c.ID, &c.English, &c.Russian, &p.Level, &p.Due, &p.Revision)
 	if errors.Is(err, sql.ErrNoRows) {
 		err = study.ErrMissing
 	}

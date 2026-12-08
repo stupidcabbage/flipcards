@@ -17,10 +17,9 @@ const (
 )
 
 type Card struct {
-	ID         int64  `json:"id"`
-	English    string `json:"english"`
-	Russian    string `json:"russian"`
-	Dictionary bool   `json:"dictionary"`
+	ID      int64  `json:"id"`
+	English string `json:"english"`
+	Russian string `json:"russian"`
 }
 
 type Progress struct {

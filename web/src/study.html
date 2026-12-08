@@ -37,9 +37,6 @@
               }
             </div>
           </div>
-          @if (q.dictionary && ((direction() === 'ru-en' && !result()) || (direction() === 'en-ru' && result()))) {
-            <p class="attribution"><a href="https://api.yandex.ru/dictionary/">Реализовано с помощью сервиса «API Яндекс.Словарь»</a></p>
-          }
           @if (result()) {
             <button type="button" class="primary" [disabled]="busy()" (click)="next()">Следующая карточка</button>
           } @else {
