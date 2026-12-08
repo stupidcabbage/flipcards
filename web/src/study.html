@@ -1,0 +1,78 @@
+<main>
+  <header>
+    <a class="brand" href="/">FlipCards<span>.</span></a>
+    @if (token()) {
+      <button class="plain" type="button" [disabled]="busy()" (click)="logout()">Выйти</button>
+    }
+  </header>
+
+  @if (error()) { <p class="alert" role="alert">{{ error() }}</p> }
+  @if (!token()) {
+    <section class="panel entry">
+      <h1>Ваша колода</h1>
+      <form (ngSubmit)="login()">
+        <label for="key">Ключ доступа</label>
+        <input id="key" name="key" [(ngModel)]="key" type="password" required autofocus>
+        <button class="primary" type="submit" [disabled]="busy() || !key.trim()">Войти</button>
+      </form>
+    </section>
+  } @else {
+    <div class="layout">
+      <section aria-labelledby="study-title">
+        <h1 id="study-title">Повторение</h1>
+        <div class="directions" role="group" aria-label="Направление перевода">
+          <button type="button" [disabled]="busy()" [attr.aria-pressed]="direction() === 'en-ru'" (click)="next('en-ru')">EN → RU</button>
+          <button type="button" [disabled]="busy()" [attr.aria-pressed]="direction() === 'ru-en'" (click)="next('ru-en')">RU → EN</button>
+        </div>
+
+        @if (question(); as q) {
+          <div class="card" [class.flipped]="result()" aria-live="polite">
+            <div class="card-face">
+              @if (result(); as r) {
+                <span class="card-label">{{ r.correct ? 'Верно' : 'Правильный ответ' }}</span>
+                <p [attr.lang]="direction() === 'en-ru' ? 'ru' : 'en'">{{ r.expected }}</p>
+              } @else {
+                <span class="card-label">Переведите</span>
+                <p [attr.lang]="direction() === 'en-ru' ? 'en' : 'ru'">{{ q.prompt }}</p>
+              }
+            </div>
+          </div>
+          @if (result()) {
+            <button type="button" class="primary" [disabled]="busy()" (click)="next()">Следующая карточка</button>
+          } @else {
+            <form (ngSubmit)="check(answer)">
+              <label for="answer">Ваш перевод</label>
+              <input id="answer" name="answer" [(ngModel)]="answer" maxlength="500" autocomplete="off" [spellcheck]="false">
+              <div class="actions">
+                <button class="primary" type="submit" [disabled]="busy() || !answer.trim()">Проверить</button>
+                <button type="button" [disabled]="busy()" (click)="check('')">Не помню</button>
+                @if (error()) {
+                  <button type="button" [disabled]="busy()" (click)="next()">Обновить</button>
+                }
+              </div>
+            </form>
+          }
+        } @else {
+          <div class="card empty" aria-live="polite">
+            @if (busy()) { <p>Загружаем карточки…</p> }
+            @else if (ready()) { <p>Пока всё повторено</p> }
+            @else { <p>Очередь недоступна</p> }
+          </div>
+          <button type="button" [disabled]="busy()" (click)="next()">Обновить очередь</button>
+        }
+      </section>
+
+      <section class="panel add" aria-labelledby="add-title">
+        <h2 id="add-title">Новая карточка</h2>
+        <form (ngSubmit)="add()">
+          <label for="english">Английский</label>
+          <input id="english" name="english" [(ngModel)]="english" maxlength="500" placeholder="take off" lang="en" required>
+          <label for="russian">Перевод</label>
+          <input id="russian" name="russian" [(ngModel)]="russian" maxlength="500" placeholder="взлетать" required>
+          <button class="primary" type="submit" [disabled]="busy() || !english.trim() || !russian.trim()">Добавить</button>
+        </form>
+        <p class="notice" role="status">{{ notice() }}</p>
+      </section>
+    </div>
+  }
+</main>
