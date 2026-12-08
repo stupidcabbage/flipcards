@@ -1,0 +1,44 @@
+:root {
+  font: 16px/1.5 system-ui, sans-serif;
+  color: #24231f;
+  background: #f7f5ee;
+  --line: #dfdbce;
+  --ink: #202b25;
+}
+* { box-sizing: border-box }
+body { margin: 0 }
+main { width: min(100% - 2rem, 66rem); margin: 0 auto; padding-bottom: 3rem }
+header { display: flex; justify-content: space-between; align-items: center; padding: 1.4rem 0; border-bottom: 1px solid var(--line); margin-bottom: clamp(2rem, 6vw, 4rem) }
+.brand { color: var(--ink); text-decoration: none; font-weight: 850; font-size: 1.6rem; letter-spacing: -.05em }
+.brand span { color: #537853 }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, .57fr); gap: clamp(1.5rem, 5vw, 4rem); align-items: start }
+h1, h2 { line-height: 1.1; letter-spacing: -.045em; margin: 0 0 1.2rem }
+h1 { font-size: clamp(2rem, 6vw, 3.5rem) }
+h2 { font-size: 1.65rem }
+.panel { padding: clamp(1rem, 4vw, 2rem); background: #fffdf6; border: 1px solid var(--line); border-radius: 1.3rem }
+.entry { max-width: 30rem; margin-inline: auto }
+.directions, .actions { display: flex; gap: .55rem; flex-wrap: wrap }
+.card { display: grid; place-items: center; text-align: center; padding: 1.5rem; min-height: 15rem; margin: 1rem 0; color: #fcfaee; background: var(--ink); border-radius: 1.4rem; overflow-wrap: anywhere }
+.card p { font-family: Georgia, serif; font-size: clamp(1.7rem, 6vw, 3rem); line-height: 1.12; margin: .55rem 0 }
+.card-label { color: #d3e2be; font-size: .82rem; font-weight: 700 }
+.flipped { background: #dce8c8; color: var(--ink) }
+.flipped .card-label { color: #38503a }
+.flipped .card-face { animation: flip .28s ease-out }
+@keyframes flip { from { transform: perspective(35rem) rotateX(-65deg); opacity: .3 } }
+.empty { background: #eae8de; color: var(--ink) }
+form { display: grid; gap: .55rem }
+label { font-weight: 650 }
+input, button { font: inherit; border: 1px solid var(--line); border-radius: .65rem }
+input { width: 100%; padding: .68rem .8rem; background: #fffefa; color: inherit; margin-bottom: .35rem }
+button { padding: .55rem .85rem; background: #fffdf6; cursor: pointer; color: var(--ink); font-weight: 650 }
+button[aria-pressed=true], button.primary { color: white; background: #31543c; border-color: #31543c }
+button:disabled { opacity: .55; cursor: default }
+button.plain { background: transparent }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #769e68; outline-offset: 3px }
+.alert { color: #8e2c29 }
+.notice { color: #31543c; margin: .6rem 0 0 }
+.notice:empty { margin: 0 }
+@media (max-width: 720px) { .layout { grid-template-columns: 1fr } }
+@media (prefers-reduced-motion: reduce) { .flipped .card-face { animation: none } }
+.attribution { font-size: .75rem; color: #56584c }
+.attribution a { color: #31543c }

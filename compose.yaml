@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      - POSTGRES_DB=flipcards
+      - POSTGRES_USER=flipcards
+      - POSTGRES_PASSWORD
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U flipcards -d flipcards"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    image: ${API_IMAGE:-flipcards-api:local}
+    build: .
+    environment:
+      DATABASE_URL: postgres://flipcards:${POSTGRES_PASSWORD}@db:5432/flipcards?sslmode=disable
+      STUDY_TOKEN: ${STUDY_TOKEN:?set STUDY_TOKEN}
+      INGEST_TOKEN: ${INGEST_TOKEN:?set INGEST_TOKEN}
+      YANDEX_DICTIONARY_KEY: ${YANDEX_DICTIONARY_KEY:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  web:
+    image: ${WEB_IMAGE:-flipcards-web:local}
+    build: ./web
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+    restart: unless-stopped
+
+volumes:
+  pgdata:

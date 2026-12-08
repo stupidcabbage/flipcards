@@ -1,0 +1,55 @@
+openapi: 3.1.0
+info:
+  title: FlipCards
+  version: 1.0.0
+servers:
+  - url: https://flipcards.example.com
+paths:
+  /api/cards:
+    post:
+      operationId: addFlipCard
+      summary: Добавить английское слово или выражение с русским переводом
+      x-openai-isConsequential: true
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [english, russian]
+              properties:
+                english:
+                  type: string
+                  minLength: 1
+                  maxLength: 500
+                russian:
+                  type: string
+                  minLength: 1
+                  maxLength: 500
+      responses:
+        '200':
+          description: Карточка сохранена или уже существует
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, english, russian]
+                properties:
+                  id:
+                    type: integer
+                  english:
+                    type: string
+                  russian:
+                    type: string
+        '400':
+          description: Некорректный текст
+        '401':
+          description: Требуется ключ доступа
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
